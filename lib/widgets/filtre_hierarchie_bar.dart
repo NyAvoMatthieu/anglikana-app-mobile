@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/diocese.dart';
 import '../models/district.dart';
 import '../models/paroisse.dart';
@@ -41,6 +42,7 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final selection = widget.selection;
 
     final dioceses = RechercheService.rechercherDioceses(
@@ -101,7 +103,7 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _colonneNiveau<Diocese>(
-            label: 'Diocèse',
+            label: l10n.diocese,
             items: dioceses,
             nomDe: (d) => d.nom,
             idDe: (d) => d.id,
@@ -113,7 +115,7 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
           ),
           const SizedBox(width: 8),
           _colonneNiveau<Region>(
-            label: 'Région',
+            label: l10n.region,
             items: regions,
             nomDe: (r) => r.nom,
             idDe: (r) => r.id,
@@ -129,7 +131,7 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
           ),
           const SizedBox(width: 8),
           _colonneNiveau<District>(
-            label: 'District',
+            label: l10n.district,
             items: districts,
             nomDe: (d) => d.nom,
             idDe: (d) => d.id,
@@ -146,7 +148,7 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
           ),
           const SizedBox(width: 8),
           _colonneNiveau<Paroisse>(
-            label: 'Paroisse',
+            label: l10n.parish,
             items: paroisses,
             nomDe: (p) => p.nom,
             idDe: (p) => p.id,
@@ -167,7 +169,7 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: ActionChip(
-                label: const Text('Réinitialiser'),
+                label: Text(l10n.reset),
                 onPressed: () =>
                     widget.onChanged(const FiltreHierarchieSelection()),
               ),
@@ -187,6 +189,8 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
     required String recherche,
     required ValueChanged<String> onRechercheChanged,
   }) {
+    final l10n = AppLocalizations.of(context)!;
+
     return SizedBox(
       width: 170,
       child: Column(
@@ -205,7 +209,10 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
               border: const OutlineInputBorder(),
             ),
             items: [
-              const DropdownMenuItem<int?>(value: null, child: Text('Tous')),
+              DropdownMenuItem<int?>(
+                value: null,
+                child: Text(l10n.all),
+              ),
               ...items
                   .where((e) => idDe(e) != null)
                   .map(
@@ -219,11 +226,11 @@ class _FiltreHierarchieBarState extends State<FiltreHierarchieBar> {
           ),
           const SizedBox(height: 4),
           TextField(
-            decoration: const InputDecoration(
-              hintText: 'Rechercher...',
+            decoration: InputDecoration(
+              hintText: l10n.search,
               isDense: true,
-              prefixIcon: Icon(Icons.search, size: 18),
-              border: OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.search, size: 18),
+              border: const OutlineInputBorder(),
             ),
             onChanged: onRechercheChanged,
           ),

@@ -1,0 +1,78 @@
+{
+  "@@locale": "fr",
+  "languageSelector": "Choisir la langue",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "languageMalagasy": "Malagasy",
+  "languageSaveError": "La langue sélectionnée n’a pas pu être enregistrée.",
+  "mapTitle": "Carte",
+  "searchChurchHint": "Rechercher une église...",
+  "validateSearch": "Valider la recherche",
+  "geographicFilters": "Filtres géographiques",
+  "hierarchySubtitle": "Diocèse, région et district",
+  "diocese": "Diocèse",
+  "region": "Région",
+  "district": "District",
+  "parish": "Paroisse",
+  "nameOfDiocese": "Nom du diocèse",
+  "nameOfRegion": "Nom de la région",
+  "nameOfDistrict": "Nom du district",
+  "search": "Rechercher...",
+  "all": "Tous",
+  "reset": "Réinitialiser",
+  "churchOutsidePolygon": "{churchName} (hors du polygone)",
+  "@churchOutsidePolygon": {
+    "placeholders": {
+      "churchName": {
+        "type": "String"
+      }
+    }
+  },
+  "oneChurchOutsidePolygon": "1 église hors du polygone (en orange)",
+  "manyChurchesOutsidePolygon": "{count} églises hors du polygone (en orange)",
+  "@manyChurchesOutsidePolygon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidDiocesePolygon": "Les coordonnées du polygone de ce diocèse sont invalides.",
+  "invalidRegionPolygon": "Les coordonnées du polygone de cette région sont invalides.",
+  "invalidDistrictPolygon": "Les coordonnées du polygone de ce district sont invalides.",
+  "churchLoadError": "Impossible de charger cette église.",
+  "responsibleSheetNotFound": "Fiche du responsable introuvable.",
+  "churchNotFound": "Église introuvable.",
+  "address": "Adresse",
+  "location": "Localisation",
+  "openInMaps": "Ouvrir dans Cartes",
+  "history": "Historique",
+  "facebookPage": "Page Facebook",
+  "openPage": "Ouvrir la page",
+  "responsible": "Responsable",
+  "viewProfile": "Voir la fiche",
+  "photos": "Photos",
+  "noPhotos": "Aucune photo disponible.",
+  "worshipTimes": "Horaires de culte",
+  "noWorshipTimes": "Aucun horaire renseigné.",
+  "worship": "Culte",
+  "unknown": "-",
+  "phoneNotProvided": "Téléphone non renseigné",
+  "call": "Appeler",
+  "emailNotProvided": "E-mail non renseigné",
+  "writeEmail": "Écrire",
+  "responsibleChurch": "Responsable de l’église",
+  "responsibleChurches": "Responsable des églises",
+  "openLinkError": "Impossible d’ouvrir ce lien.",
+  "photoCounter": "{current} / {total}",
+  "@photoCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}

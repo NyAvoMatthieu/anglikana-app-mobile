@@ -1,0 +1,78 @@
+{
+  "@@locale": "en",
+  "languageSelector": "Choose language",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "languageMalagasy": "Malagasy",
+  "languageSaveError": "Could not save the selected language.",
+  "mapTitle": "Map",
+  "searchChurchHint": "Search for a church...",
+  "validateSearch": "Submit search",
+  "geographicFilters": "Geographic filters",
+  "hierarchySubtitle": "Diocese, region and district",
+  "diocese": "Diocese",
+  "region": "Region",
+  "district": "District",
+  "parish": "Parish",
+  "nameOfDiocese": "Diocese name",
+  "nameOfRegion": "Region name",
+  "nameOfDistrict": "District name",
+  "search": "Search...",
+  "all": "All",
+  "reset": "Reset",
+  "churchOutsidePolygon": "{churchName} (outside polygon)",
+  "@churchOutsidePolygon": {
+    "placeholders": {
+      "churchName": {
+        "type": "String"
+      }
+    }
+  },
+  "oneChurchOutsidePolygon": "1 church outside the polygon (orange)",
+  "manyChurchesOutsidePolygon": "{count} churches outside the polygon (orange)",
+  "@manyChurchesOutsidePolygon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidDiocesePolygon": "The polygon coordinates for this diocese are invalid.",
+  "invalidRegionPolygon": "The polygon coordinates for this region are invalid.",
+  "invalidDistrictPolygon": "The polygon coordinates for this district are invalid.",
+  "churchLoadError": "Could not load this church.",
+  "responsibleSheetNotFound": "The responsible person's profile was not found.",
+  "churchNotFound": "Church not found.",
+  "address": "Address",
+  "location": "Location",
+  "openInMaps": "Open in Maps",
+  "history": "History",
+  "facebookPage": "Facebook page",
+  "openPage": "Open page",
+  "responsible": "Responsible",
+  "viewProfile": "View profile",
+  "photos": "Photos",
+  "noPhotos": "No photos available.",
+  "worshipTimes": "Worship times",
+  "noWorshipTimes": "No times have been provided.",
+  "worship": "Worship service",
+  "unknown": "-",
+  "phoneNotProvided": "Phone number not provided",
+  "call": "Call",
+  "emailNotProvided": "Email not provided",
+  "writeEmail": "Write",
+  "responsibleChurch": "Church overseen",
+  "responsibleChurches": "Churches overseen",
+  "openLinkError": "Could not open this link.",
+  "photoCounter": "{current} / {total}",
+  "@photoCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}

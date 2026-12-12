@@ -12,11 +12,12 @@ import '../models/ressource.dart';
 import '../services/filtre_hierarchie_service.dart';
 import '../services/offline_map_service.dart';
 import '../services/recherche_service.dart';
-import '../database/aca_repository.dart';
 import 'eglise_details_screen.dart';
+import '../l10n/app_localizations.dart';
 import '../utils/geo_utils.dart';
 import '../widgets/filtre_hierarchie_bar.dart';
-import 'eglise_details_screen.dart';
+
+Future<void> _ignorerChangementLangue(Locale locale) async {}
 
 /// Un ou plusieurs polygones à dessiner, avec leur couleur.
 class _Zone {
@@ -47,6 +48,8 @@ class CarteScreen extends StatefulWidget {
   final List<Region> regions;
   final List<District> districts;
   final List<Paroisse> paroisses;
+  final Locale locale;
+  final Future<void> Function(Locale) onLocaleChanged;
 
   const CarteScreen({
     super.key,
@@ -56,6 +59,8 @@ class CarteScreen extends StatefulWidget {
     this.regions = const [],
     this.districts = const [],
     this.paroisses = const [],
+    this.locale = const Locale('mg'),
+    this.onLocaleChanged = _ignorerChangementLangue,
   });
 
   @override
@@ -239,12 +244,15 @@ class _CarteScreenState extends State<CarteScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (polygone != null) {
+      if (pointsZones.isNotEmpty) {
+        final pointsCadrage = pointsZones;
         final center = LatLng(
-          points.map((point) => point.latitude).reduce((a, b) => a + b) /
-              points.length,
-          points.map((point) => point.longitude).reduce((a, b) => a + b) /
-              points.length,
+          pointsCadrage.map((point) => point.latitude).reduce((a, b) => a + b) /
+              pointsCadrage.length,
+          pointsCadrage
+                  .map((point) => point.longitude)
+                  .reduce((a, b) => a + b) /
+              pointsCadrage.length,
         );
         final zoom = _selection.districtId != null
             ? 11.0
@@ -276,6 +284,7 @@ class _CarteScreenState extends State<CarteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final resultats = _eglisesFiltrees;
     final zoneSelection = _zoneSelection();
     final zonesRecherche = _zonesRecherche(resultats);
@@ -308,7 +317,7 @@ class _CarteScreenState extends State<CarteScreen> {
           height: 40,
           child: Tooltip(
             message: estHorsZone
-                ? '${eglise.nom} (hors du polygone)'
+                ? l10n.churchOutsidePolygon(eglise.nom)
                 : eglise.nom,
             child: GestureDetector(
               onTap: () => _afficherDetailsEglise(eglise),
@@ -326,7 +335,37 @@ class _CarteScreenState extends State<CarteScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Carte'),
+        title: Text(l10n.mapTitle),
+        actions: [
+          PopupMenuButton<Locale>(
+            tooltip: l10n.languageSelector,
+            icon: const Icon(Icons.translate),
+            onSelected: _selectionnerLangue,
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: const Locale('fr'),
+                child: _optionLangue(
+                  l10n.languageFrench,
+                  widget.locale.languageCode == 'fr',
+                ),
+              ),
+              PopupMenuItem(
+                value: const Locale('en'),
+                child: _optionLangue(
+                  l10n.languageEnglish,
+                  widget.locale.languageCode == 'en',
+                ),
+              ),
+              PopupMenuItem(
+                value: const Locale('mg'),
+                child: _optionLangue(
+                  l10n.languageMalagasy,
+                  widget.locale.languageCode == 'mg',
+                ),
+              ),
+            ],
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(
@@ -334,11 +373,11 @@ class _CarteScreenState extends State<CarteScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Rechercher une église...',
+                hintText: l10n.searchChurchHint,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.arrow_forward),
-                  tooltip: 'Valider la recherche',
+                  tooltip: l10n.validateSearch,
                   onPressed: _validerRecherche,
                 ),
                 filled: true,
@@ -367,16 +406,16 @@ class _CarteScreenState extends State<CarteScreen> {
                     initiallyExpanded: false,
                     tilePadding: const EdgeInsets.symmetric(horizontal: 16),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    title: const Text(
-                      'Filtres géographiques',
+                    title: Text(
+                      l10n.geographicFilters,
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: const Text('Diocèse, région et district'),
+                    subtitle: Text(l10n.hierarchySubtitle),
                     leading: const Icon(Icons.filter_alt),
                     children: [
                       _buildRechercheHierarchie<Diocese>(
-                        label: 'Diocèse',
-                        hint: 'Nom du diocèse',
+                        label: l10n.diocese,
+                        hint: l10n.nameOfDiocese,
                         controller: _dioceseController,
                         selection: _dioceseSelectionne,
                         suggestions: _diocesesCorrespondants,
@@ -396,8 +435,8 @@ class _CarteScreenState extends State<CarteScreen> {
                       ),
                       const SizedBox(height: 8),
                       _buildRechercheHierarchie<Region>(
-                        label: 'Région',
-                        hint: 'Nom de la région',
+                        label: l10n.region,
+                        hint: l10n.nameOfRegion,
                         controller: _regionController,
                         selection: _regionSelectionnee,
                         suggestions: _regionsCorrespondantes,
@@ -417,8 +456,8 @@ class _CarteScreenState extends State<CarteScreen> {
                       ),
                       const SizedBox(height: 8),
                       _buildRechercheHierarchie<District>(
-                        label: 'District',
-                        hint: 'Nom du district',
+                        label: l10n.district,
+                        hint: l10n.nameOfDistrict,
                         controller: _districtController,
                         selection: _districtSelectionne,
                         suggestions: _districtsCorrespondants,
@@ -515,8 +554,8 @@ class _CarteScreenState extends State<CarteScreen> {
                         ),
                         label: Text(
                           horsZone == 1
-                              ? '1 église hors du polygone (en orange)'
-                              : '$horsZone églises hors du polygone (en orange)',
+                              ? l10n.oneChurchOutsidePolygon
+                              : l10n.manyChurchesOutsidePolygon(horsZone),
                         ),
                         backgroundColor: Theme.of(context).colorScheme.surface,
                       ),
@@ -596,11 +635,30 @@ class _CarteScreenState extends State<CarteScreen> {
     );
   }
 
+  Widget _optionLangue(String label, bool selectionnee) {
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        if (selectionnee) const Icon(Icons.check, size: 18),
+      ],
+    );
+  }
+
+  Future<void> _selectionnerLangue(Locale locale) async {
+    try {
+      await widget.onLocaleChanged(locale);
+    } on StateError {
+      if (mounted) {
+        _snack(AppLocalizations.of(context)!.languageSaveError);
+      }
+    }
+  }
+
   void _validerDiocese() {
     final diocese = _dioceseSelectionne;
     if (diocese == null) return;
     if (GeoUtils.parsePolygons(diocese.carteQgis) == null) {
-      _snack('Les coordonnées du polygone de ce diocèse sont invalides.');
+      _snack(AppLocalizations.of(context)!.invalidDiocesePolygon);
       return;
     }
     _appliquerSelectionHierarchie(
@@ -612,7 +670,7 @@ class _CarteScreenState extends State<CarteScreen> {
     final region = _regionSelectionnee;
     if (region == null) return;
     if (GeoUtils.parsePolygons(region.carteQgis) == null) {
-      _snack('Les coordonnées du polygone de cette région sont invalides.');
+      _snack(AppLocalizations.of(context)!.invalidRegionPolygon);
       return;
     }
     _appliquerSelectionHierarchie(
@@ -627,7 +685,7 @@ class _CarteScreenState extends State<CarteScreen> {
     final district = _districtSelectionne;
     if (district == null) return;
     if (GeoUtils.parsePolygons(district.carteQgis) == null) {
-      _snack('Les coordonnées du polygone de ce district sont invalides.');
+      _snack(AppLocalizations.of(context)!.invalidDistrictPolygon);
       return;
     }
     final region = _parId(widget.regions, district.regionId, (r) => r.id);
@@ -670,7 +728,7 @@ class _CarteScreenState extends State<CarteScreen> {
     final details = await AcaRepository.chargerDetailsEglise(eglise.id!);
     if (!mounted) return;
     if (details == null) {
-      _snack('Impossible de charger cette église.');
+      _snack(AppLocalizations.of(context)!.churchLoadError);
       return;
     }
 

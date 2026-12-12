@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../database/aca_repository.dart';
+import '../l10n/app_localizations.dart';
 import '../models/clerge_details.dart';
 import '../models/eglise.dart';
 import '../utils/lien_utils.dart';
@@ -15,13 +16,14 @@ class ClergeDetailsScreen extends StatelessWidget {
   const ClergeDetailsScreen({super.key, required this.details});
 
   Future<void> _ouvrirEglise(BuildContext context, Eglise eglise) async {
+    final l10n = AppLocalizations.of(context)!;
     if (eglise.id == null) return;
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final fiche = await AcaRepository.chargerDetailsEglise(eglise.id!);
     if (fiche == null) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Église introuvable.')),
+        SnackBar(content: Text(l10n.churchNotFound)),
       );
       return;
     }
@@ -34,6 +36,7 @@ class ClergeDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final clerge = details.clerge;
     final theme = Theme.of(context);
     final telephone = LienUtils.telephone(clerge.telephone);
@@ -84,9 +87,9 @@ class ClergeDetailsScreen extends StatelessWidget {
                     title: Text(
                       clerge.telephone?.trim().isNotEmpty == true
                           ? clerge.telephone!
-                          : 'Téléphone non renseigné',
+                          : l10n.phoneNotProvided,
                     ),
-                    subtitle: telephone == null ? null : const Text('Appeler'),
+                    subtitle: telephone == null ? null : Text(l10n.call),
                     enabled: telephone != null,
                     onTap: telephone == null
                         ? null
@@ -98,9 +101,9 @@ class ClergeDetailsScreen extends StatelessWidget {
                     title: Text(
                       clerge.email?.trim().isNotEmpty == true
                           ? clerge.email!
-                          : 'E-mail non renseigné',
+                          : l10n.emailNotProvided,
                     ),
-                    subtitle: email == null ? null : const Text('Écrire'),
+                    subtitle: email == null ? null : Text(l10n.writeEmail),
                     enabled: email != null,
                     onTap: email == null
                         ? null
@@ -113,8 +116,8 @@ class ClergeDetailsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 details.eglises.length == 1
-                    ? 'Responsable de l’église'
-                    : 'Responsable des églises',
+                    ? l10n.responsibleChurch
+                    : l10n.responsibleChurches,
                 style: theme.textTheme.titleLarge,
               ),
               const SizedBox(height: 8),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Ouverture de liens externes (navigateur, téléphone, mail, cartes).
 class LienUtils {
   LienUtils._();
@@ -52,7 +54,9 @@ class LienUtils {
     }
     if (!ok) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Impossible d’ouvrir ce lien.')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.openLinkError),
+        ),
       );
     }
   }

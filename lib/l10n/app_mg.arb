@@ -1,0 +1,78 @@
+{
+  "@@locale": "mg",
+  "languageSelector": "Hanova fiteny",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "languageMalagasy": "Malagasy",
+  "languageSaveError": "Tsy voatahiry ny fiteny voafidy.",
+  "mapTitle": "Sarintany",
+  "searchChurchHint": "Hitady fiangonana...",
+  "validateSearch": "Hamarino ny fikarohana",
+  "geographicFilters": "Sivana ara-jeografia",
+  "hierarchySubtitle": "Diosezy, faritra ary distrika",
+  "diocese": "Diosezy",
+  "region": "Faritra",
+  "district": "Distrika",
+  "parish": "Paroasy",
+  "nameOfDiocese": "Anaran’ny diosezy",
+  "nameOfRegion": "Anaran’ny faritra",
+  "nameOfDistrict": "Anaran’ny distrika",
+  "search": "Hitady...",
+  "all": "Rehetra",
+  "reset": "Hamafa sivana",
+  "churchOutsidePolygon": "{churchName} (ivelan’ny poligona)",
+  "@churchOutsidePolygon": {
+    "placeholders": {
+      "churchName": {
+        "type": "String"
+      }
+    }
+  },
+  "oneChurchOutsidePolygon": "Fiangonana 1 ivelan’ny poligona (volomboasary)",
+  "manyChurchesOutsidePolygon": "Fiangonana {count} ivelan’ny poligona (volomboasary)",
+  "@manyChurchesOutsidePolygon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidDiocesePolygon": "Tsy manan-kery ny koordine an’ny poligona amin’ity diosezy ity.",
+  "invalidRegionPolygon": "Tsy manan-kery ny koordine an’ny poligona amin’ity faritra ity.",
+  "invalidDistrictPolygon": "Tsy manan-kery ny koordine an’ny poligona amin’ity distrika ity.",
+  "churchLoadError": "Tsy afaka nampiditra ny mombamomba ity fiangonana ity.",
+  "responsibleSheetNotFound": "Tsy hita ny mombamomba ny tompon’andraikitra.",
+  "churchNotFound": "Tsy hita ny fiangonana.",
+  "address": "Adiresy",
+  "location": "Toerana",
+  "openInMaps": "Sokafy amin’ny Sarintany",
+  "history": "Tantara",
+  "facebookPage": "Pejy Facebook",
+  "openPage": "Sokafy ny pejy",
+  "responsible": "Tompon’andraikitra",
+  "viewProfile": "Jereo ny mombamomba",
+  "photos": "Sary",
+  "noPhotos": "Tsy misy sary.",
+  "worshipTimes": "Fotoam-pivavahana",
+  "noWorshipTimes": "Tsy misy ora voasoratra.",
+  "worship": "Fotoam-pivavahana",
+  "unknown": "-",
+  "phoneNotProvided": "Tsy nomena ny laharan-telefaonina",
+  "call": "Antsoy",
+  "emailNotProvided": "Tsy nomena ny adiresy mailaka",
+  "writeEmail": "Handefa mailaka",
+  "responsibleChurch": "Tompon’andraikitra amin’ny fiangonana",
+  "responsibleChurches": "Tompon’andraikitra amin’ny fiangonana",
+  "openLinkError": "Tsy afaka nanokatra ity rohy ity.",
+  "photoCounter": "{current} / {total}",
+  "@photoCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}

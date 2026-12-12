@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../database/aca_repository.dart';
+import '../l10n/app_localizations.dart';
 import '../models/eglise_details.dart';
 import '../utils/geo_utils.dart';
 import '../utils/lien_utils.dart';
@@ -14,6 +15,7 @@ class EgliseDetailsScreen extends StatelessWidget {
   const EgliseDetailsScreen({super.key, required this.details});
 
   Future<void> _ouvrirResponsable(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final id = details.eglise.responsableId;
     if (id == null) return;
     final navigator = Navigator.of(context);
@@ -21,7 +23,7 @@ class EgliseDetailsScreen extends StatelessWidget {
     final fiche = await AcaRepository.chargerDetailsClerge(id);
     if (fiche == null) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Fiche du responsable introuvable.')),
+        SnackBar(content: Text(l10n.responsibleSheetNotFound)),
       );
       return;
     }
@@ -42,6 +44,7 @@ class EgliseDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final eglise = details.eglise;
     final theme = Theme.of(context);
     final point = GeoUtils.parsePoint(eglise.localisation);
@@ -58,9 +61,9 @@ class EgliseDetailsScreen extends StatelessWidget {
           children: [
             Text(eglise.nom, style: theme.textTheme.headlineMedium),
             const SizedBox(height: 20),
-            _Detail(label: 'Adresse', value: eglise.adresse),
+            _Detail(label: l10n.address, value: eglise.adresse),
             _Detail(
-              label: 'Localisation',
+              label: l10n.location,
               value: point == null
                   ? eglise.localisation
                   : _formaterPoint(point),
@@ -68,55 +71,55 @@ class EgliseDetailsScreen extends StatelessWidget {
                   ? null
                   : _Action(
                       icone: Icons.map_outlined,
-                      libelle: 'Ouvrir dans Cartes',
+                      libelle: l10n.openInMaps,
                       onTap: () => LienUtils.ouvrir(
                         context,
                         LienUtils.carte(point, libelle: eglise.nom),
                       ),
                     ),
             ),
-            _Detail(label: 'Historique', value: eglise.historique),
+            _Detail(label: l10n.history, value: eglise.historique),
             _Detail(
-              label: 'Page Facebook',
+              label: l10n.facebookPage,
               value: facebook == null ? null : eglise.lienFacebook!.trim(),
               action: facebook == null
                   ? null
                   : _Action(
                       icone: Icons.open_in_new,
-                      libelle: 'Ouvrir la page',
+                      libelle: l10n.openPage,
                       onTap: () => LienUtils.ouvrir(context, facebook),
                     ),
             ),
             _Detail(
-              label: 'Responsable',
+              label: l10n.responsible,
               value: details.responsableNom,
               action: aResponsable
                   ? _Action(
                       icone: Icons.person_outline,
-                      libelle: 'Voir la fiche',
+                      libelle: l10n.viewProfile,
                       onTap: () => _ouvrirResponsable(context),
                     )
                   : null,
             ),
             const SizedBox(height: 16),
-            Text('Photos', style: theme.textTheme.titleLarge),
+            Text(l10n.photos, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             if (details.photos.isEmpty)
-              const Text('Aucune photo disponible.')
+              Text(l10n.noPhotos)
             else
               GaleriePhotos(photos: details.photos),
             const SizedBox(height: 16),
-            Text('Horaires de culte', style: theme.textTheme.titleLarge),
+            Text(l10n.worshipTimes, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             if (details.horaires.isEmpty)
-              const Text('Aucun horaire renseigné.')
+              Text(l10n.noWorshipTimes)
             else
               ...details.horaires.map(
                 (horaire) => Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
                     title: Text(horaire.jour),
-                    subtitle: Text(horaire.libelle ?? 'Culte'),
+                    subtitle: Text(horaire.libelle ?? l10n.worship),
                     trailing: Text(
                       '${horaire.debut} - ${horaire.fin}',
                       style: theme.textTheme.bodyMedium,

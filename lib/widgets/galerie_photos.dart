@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/photo.dart';
 import 'photo_view.dart';
 
@@ -36,6 +37,7 @@ class _GaleriePhotosState extends State<GaleriePhotos> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final photos = widget.photos;
     final legende = photos[_index].description?.trim() ?? '';
 
@@ -76,7 +78,7 @@ class _GaleriePhotosState extends State<GaleriePhotos> {
                         vertical: 2,
                       ),
                       child: Text(
-                        '${_index + 1} / ${photos.length}',
+                        l10n.photoCounter(_index + 1, photos.length),
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),
@@ -119,12 +121,13 @@ class _PhotosPleinEcranState extends State<_PhotosPleinEcran> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text('${_index + 1} / ${widget.photos.length}'),
+        title: Text(l10n.photoCounter(_index + 1, widget.photos.length)),
       ),
       body: PageView.builder(
         controller: _controller,

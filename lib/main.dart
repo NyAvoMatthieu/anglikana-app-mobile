@@ -1,11 +1,15 @@
 // import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-// import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'database/aca_repository.dart';
 import 'database/database_helper.dart';
 import 'database/donnees_test.dart';
+import 'database/debug_qgis.dart';
+import 'l10n/app_localizations.dart';
 import 'models/diocese.dart';
 import 'models/district.dart';
 import 'models/eglise.dart';
@@ -14,17 +18,15 @@ import 'models/region.dart';
 import 'models/ressource.dart';
 import 'screens/carte_screen.dart';
 import 'services/offline_map_service.dart';
-import 'database/debug_qgis.dart'; // pour debugger les coordonnées GPS des églises avec QGIS
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialiser SQLite pour les applications desktop.
-  // Android et iOS continuent d'utiliser leur implémentation habituelle.
-  // if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
-  //   sqfliteFfiInit();
-  //   databaseFactory = databaseFactoryFfi;
-  // }
+  final preferences = await SharedPreferences.getInstance();
+  final savedLanguage = preferences.getString('app_locale');
+  final initialLocale = const {'fr', 'en', 'mg'}.contains(savedLanguage)
+      ? Locale(savedLanguage!)
+      : const Locale('mg');
 
   // Initialiser le service de cartes hors ligne.
   await OfflineMapService.initialise();
@@ -53,17 +55,21 @@ Future<void> main() async {
       paroisses: paroisses,
       eglises: eglises,
       ressources: ressources,
+      preferences: preferences,
+      initialLocale: initialLocale,
     ),
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final List<Diocese> dioceses;
   final List<Region> regions;
   final List<District> districts;
   final List<Paroisse> paroisses;
   final List<Eglise> eglises;
   final List<Ressource> ressources;
+  final SharedPreferences preferences;
+  final Locale initialLocale;
 
   const MyApp({
     super.key,
@@ -73,25 +79,94 @@ class MyApp extends StatelessWidget {
     required this.paroisses,
     required this.eglises,
     required this.ressources,
+    required this.preferences,
+    required this.initialLocale,
   });
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late Locale _locale = widget.initialLocale;
+
+  Future<void> _changerLangue(Locale locale) async {
+    final saved = await widget.preferences.setString(
+      'app_locale',
+      locale.languageCode,
+    );
+    if (!saved) {
+      throw StateError('La langue sélectionnée n’a pas pu être enregistrée.');
+    }
+    if (!mounted) return;
+    setState(() => _locale = locale);
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'ACA',
+      locale: _locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        _MalagasyMaterialLocalizationsDelegate(),
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        _MalagasyCupertinoLocalizationsDelegate(),
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.deepPurple,
         ),
       ),
       home: CarteScreen(
-        dioceses: dioceses,
-        regions: regions,
-        districts: districts,
-        paroisses: paroisses,
-        eglises: eglises,
-        ressources: ressources,
+        dioceses: widget.dioceses,
+        regions: widget.regions,
+        districts: widget.districts,
+        paroisses: widget.paroisses,
+        eglises: widget.eglises,
+        ressources: widget.ressources,
+        locale: _locale,
+        onLocaleChanged: _changerLangue,
       ),
     );
   }
+}
+
+// Flutter has no Malagasy Material/Cupertino translations. Keep app strings in
+// Malagasy while using French for framework-provided labels and dialogs.
+class _MalagasyMaterialLocalizationsDelegate
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const _MalagasyMaterialLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'mg';
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      GlobalMaterialLocalizations.delegate.load(
+        locale.languageCode == 'mg' ? const Locale('fr') : locale,
+      );
+
+  @override
+  bool shouldReload(_MalagasyMaterialLocalizationsDelegate old) => false;
+}
+
+class _MalagasyCupertinoLocalizationsDelegate
+    extends LocalizationsDelegate<CupertinoLocalizations> {
+  const _MalagasyCupertinoLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'mg';
+
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) =>
+      GlobalCupertinoLocalizations.delegate.load(
+        locale.languageCode == 'mg' ? const Locale('fr') : locale,
+      );
+
+  @override
+  bool shouldReload(_MalagasyCupertinoLocalizationsDelegate old) => false;
 }

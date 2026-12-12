@@ -6,8 +6,10 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:anglikana_app_mobile/l10n/app_localizations.dart';
 import 'package:anglikana_app_mobile/models/diocese.dart';
 import 'package:anglikana_app_mobile/models/district.dart';
 import 'package:anglikana_app_mobile/models/eglise.dart';
@@ -22,6 +24,14 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('fr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: CarteScreen(
             eglises: const <Eglise>[],
             ressources: const <Ressource>[],
