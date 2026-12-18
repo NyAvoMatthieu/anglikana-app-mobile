@@ -1,6 +1,7 @@
 // import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,7 @@ import 'models/paroisse.dart';
 import 'models/region.dart';
 import 'models/ressource.dart';
 import 'screens/carte_screen.dart';
+import 'services/import_donnees_service.dart';
 import 'services/offline_map_service.dart';
 
 Future<void> main() async {
@@ -34,8 +36,16 @@ Future<void> main() async {
   // Ouvrir ou créer la base de données SQLite.
   await DatabaseHelper.instance.database;
 
-  // Insérer les données de test si la base est vide.
-  await DonneesTest.insererSiVide();
+  // Importer les données réelles exportées de PostgreSQL (assets/data/
+  // aca_data.json, généré par tool/postgres_vers_sqlite.dart). L'import est
+  // refait uniquement quand la version du fichier change.
+  final resultatImport = await ImportDonneesService.importerSiNecessaire();
+
+  // Sans données réelles, jeu de données de test (jamais en version release :
+  // on n'affiche pas de fausses églises aux utilisateurs).
+  if (!resultatImport.donneesReelles && !kReleaseMode) {
+    await DonneesTest.insererSiVide();
+  }
 
   // Charger les données de l'application.
   final dioceses = await AcaRepository.chargerDioceses();
@@ -45,7 +55,10 @@ Future<void> main() async {
   final eglises = await AcaRepository.chargerEglises();
   final ressources = await AcaRepository.chargerRessources();
 
-  await DebugQgis.inspecter(); // inspecter les donnees QGIS
+  if (kDebugMode) {
+    debugPrint(resultatImport.resume());
+    await DebugQgis.inspecter(); // inspecter les donnees QGIS
+  }
 
   runApp(
     MyApp(

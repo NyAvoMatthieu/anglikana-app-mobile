@@ -16,7 +16,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static const String _dbName = 'aca.db';
-  static const int _dbVersion = 3;
+  static const int _dbVersion = 4;
 
   Database? _database;
 
@@ -42,11 +42,23 @@ class DatabaseHelper {
             await db.execute('ALTER TABLE region ADD COLUMN carte_qgis TEXT');
           }
         }
+        if (oldVersion < 4) {
+          await _creerTableMeta(db);
+        }
       },
     );
   }
 
+  /// Table clé/valeur : version des données importées depuis PostgreSQL.
+  static Future<void> _creerTableMeta(DatabaseExecutor db) => db.execute('''
+    CREATE TABLE IF NOT EXISTS meta (
+      cle TEXT PRIMARY KEY,
+      valeur TEXT
+    )
+  ''');
+
   Future<void> _onCreate(Database db, int version) async {
+    await _creerTableMeta(db);
     final batch = db.batch();
 
     // --- Référentiels indépendants -----------------------------------
