@@ -81,6 +81,12 @@ flutter:
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 
+  # Données réelles importées de PostgreSQL : aca_data.json (non versionné,
+  # généré par tool/postgres_vers_sqlite.dart). Le dossier doit exister
+  # (.gitkeep) même quand le fichier est absent.
+  assets:
+    - assets/data/
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

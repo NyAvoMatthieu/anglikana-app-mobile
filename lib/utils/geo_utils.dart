@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'ewkb.dart';
+
 /// Un polygone avec son anneau extérieur et ses éventuels trous
 /// (« îles » vides : enclaves, lacs, autre diocèse enclavé...).
 class GeoPolygon {
@@ -18,14 +20,21 @@ class GeoPolygon {
 ///  * WKT : POLYGON, MULTIPOLYGON (avec trous, avec ou sans Z, avec préfixe
 ///    `SRID=4326;`) ;
 ///  * GeoJSON : Polygon, MultiPolygon, Feature, FeatureCollection
-///    (export « GeoJSON » de QGIS).
+///    (export « GeoJSON » de QGIS) ;
+///  * WKB hexadécimal (EWKB PostGIS, `0101000020E6100000...`) : Point,
+///    Polygon, MultiPolygon.
 /// Les coordonnées sont attendues en (longitude latitude), WGS84.
 class GeoUtils {
   GeoUtils._();
 
   static LatLng? parsePoint(String? raw) {
     if (raw == null || raw.trim().isEmpty) return null;
-    final value = raw.trim();
+    var value = raw.trim();
+    if (Ewkb.estHex(value)) {
+      final wkt = Ewkb.versWkt(value);
+      if (wkt == null) return null;
+      value = wkt;
+    }
 
     try {
       if (value.startsWith('{')) return _parseGeoJsonPoint(value);
@@ -43,7 +52,12 @@ class GeoUtils {
   /// MULTIPOLYGON), ou `null` si la géométrie est absente/invalide.
   static List<GeoPolygon>? parsePolygons(String? raw) {
     if (raw == null || raw.trim().isEmpty) return null;
-    final value = raw.trim();
+    var value = raw.trim();
+    if (Ewkb.estHex(value)) {
+      final wkt = Ewkb.versWkt(value);
+      if (wkt == null) return null;
+      value = wkt;
+    }
     try {
       final polygons = value.startsWith('{')
           ? _parseGeoJsonPolygons(jsonDecode(value))

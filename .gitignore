@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Données réelles confidentielles (générées par tool/postgres_vers_sqlite.dart)
+assets/data/aca_data.json
+data.sql
